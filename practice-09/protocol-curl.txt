@@ -1,0 +1,225 @@
+# Ручной протокол ПР9 (curl). Сервер: node src/server.js.
+# Получен в среде без npm registry: вместо пакета express использовалась моя совместимая подмена (см. README, раздел «Про мою среду»).
+# Заголовки Date/Connection/Keep-Alive убраны для краткости.
+
+$ curl -i "http://127.0.0.1:5505/api/health"
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 24
+
+{"data":{"status":"ok"}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/categories"
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 130
+
+{"data":[{"id":1,"name":"Учёба"},{"id":2,"name":"Проект"},{"id":3,"name":"Организация"}],"meta":{"total":3}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/tasks"
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 1429
+
+{"data":[{"id":1,"title":"Изучить функции","completed":true,"priority":"medium","categoryId":1},{"id":4,"title":"Подготовить модель задач","completed":false,"priority":"high","categoryId":2},{"id":7,"title":"Проверить методы массивов","completed":false,"priority":"low","categoryId":1},{"id":10,"title":"Оформить README","completed":true,"priority":"medium","categoryId":3},{"id":13,"title":"Разобрать Promise","completed":false,"priority":"high","categoryId":1},{"id":16,"title":"Проверить учебный API","completed":true,"priority":"high","categoryId":2},{"id":19,"title":"Описать контракт запросов","completed":false,"priority":"medium","categoryId":3},{"id":22,"title":"Подготовить демонстрацию","completed":false,"priority":"low","categoryId":2},{"id":25,"title":"Исправить обработку ошибок","completed":true,"priority":"high","categoryId":2},{"id":28,"title":"Добавить фильтры API","completed":false,"priority":"medium","categoryId":2},{"id":31,"title":"Сверить отчёт","completed":true,"priority":"low","categoryId":3},{"id":34,"title":"Провести рефакторинг клиента","completed":false,"priority":"high","categoryId":2}],"meta":{"total":12,"filters":{"completed":null,"priority":null,"categoryId":null,"q":""}}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/tasks?completed=true"
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 620
+
+{"data":[{"id":1,"title":"Изучить функции","completed":true,"priority":"medium","categoryId":1},{"id":10,"title":"Оформить README","completed":true,"priority":"medium","categoryId":3},{"id":16,"title":"Проверить учебный API","completed":true,"priority":"high","categoryId":2},{"id":25,"title":"Исправить обработку ошибок","completed":true,"priority":"high","categoryId":2},{"id":31,"title":"Сверить отчёт","completed":true,"priority":"low","categoryId":3}],"meta":{"total":5,"filters":{"completed":true,"priority":null,"categoryId":null,"q":""}}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/tasks?q=nothing-xyz"
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 111
+
+{"data":[],"meta":{"total":0,"filters":{"completed":null,"priority":null,"categoryId":null,"q":"nothing-xyz"}}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/tasks/4"
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 125
+
+{"data":{"id":4,"title":"Подготовить модель задач","completed":false,"priority":"high","categoryId":2}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/tasks/2"
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 108
+
+{"error":{"code":"TASK_NOT_FOUND","message":"Задача с id 2 не найдена.","details":{"id":2}}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/tasks/4abc"
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 133
+
+{"error":{"code":"INVALID_ID","message":"id задачи должен быть положительным целым числом."}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/tasks?sort=id"
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 124
+
+{"error":{"code":"INVALID_QUERY","message":"Неизвестный параметр: sort.","details":{"parameter":"sort"}}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/tasks?q=a&q=b"
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 133
+
+{"error":{"code":"INVALID_QUERY","message":"Параметр q указан несколько раз.","details":{"parameter":"q"}}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/missing"
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 82
+
+{"error":{"code":"ROUTE_NOT_FOUND","message":"Маршрут не найден."}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/tasks?completed=True"
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 133
+
+{"error":{"code":"INVALID_QUERY","message":"completed должен быть true или false.","details":{"parameter":"completed"}}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/tasks/16"
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 116
+
+{"data":{"id":16,"title":"Проверить учебный API","completed":true,"priority":"high","categoryId":2}}
+
+
+$ curl -i "http://127.0.0.1:5505/api/tasks/17"
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 110
+
+{"error":{"code":"TASK_NOT_FOUND","message":"Задача с id 17 не найдена.","details":{"id":17}}}
+
+
+$ curl -i -X POST "http://127.0.0.1:5505/api/tasks"
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Allow: GET, HEAD, OPTIONS
+Content-Type: application/json; charset=utf-8
+Content-Length: 142
+
+{"error":{"code":"METHOD_NOT_ALLOWED","message":"Метод POST не поддерживается. Разрешены: GET, HEAD, OPTIONS."}}
+
+
+$ curl -s "http://127.0.0.1:5505/api/tasks" (число задач после POST)
+meta.total = 12
+
+$ curl -I "http://127.0.0.1:5505/api/tasks"
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 1429
+
+
+$ curl -i -X OPTIONS "http://127.0.0.1:5505/api/tasks"
+HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+
+
+$ (перезапуск) curl -s "http://127.0.0.1:5505/api/tasks"
+{"data":[{"id":1,"title":"Изучить функции","completed":true,"priority":"medium","categoryId":1},{"id":4,"t…
